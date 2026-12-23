@@ -74,18 +74,13 @@ classic_algorithm/
 
 ## Cài đặt
 
+Thư mục này không phải một ROS 2 package (không có `package.xml`), nên không cần `colcon build`; chạy thẳng bằng Python.
+
 ```bash
-# 1. Clone / copy project vào workspace ROS2
-cd ~/ros2_ws/src
-git clone <repo_url> classic_algorithm
-
-# 2. Build workspace
-cd ~/ros2_ws
-colcon build --packages-select classic_algorithm
-source install/setup.bash
-
-# 3. Cấp quyền script
-chmod +x src/classic_algorithm/spawn_robot.sh
+git clone https://github.com/nguyenhuy0426/ros2_mobile_robot_solving_maze.git
+cd ros2_mobile_robot_solving_maze
+source /opt/ros/jazzy/setup.bash
+chmod +x classic_algorithm/spawn_robot.sh
 ```
 
 ---
@@ -102,10 +97,10 @@ gz sim classic_algorithm/nhom8_maze.sdf
 
 ```bash
 # Spawn 1 robot
-./spawn_robot.sh 1
+./classic_algorithm/spawn_robot.sh 1
 
 # Hoặc spawn nhiều robot (test song song)
-./spawn_robot.sh 5
+./classic_algorithm/spawn_robot.sh 5
 ```
 
 Script tự động:
@@ -117,10 +112,10 @@ Script tự động:
 
 ```bash
 # Thuật toán BFS
-ros2 run classic_algorithm bfs_algorithm_solve_maze.py --ros-args -p robot_id:=1
+python3 classic_algorithm/bfs_algorithm_solve_maze.py --ros-args -p robot_id:=1
 
 # Hoặc thuật toán DFS
-ros2 run classic_algorithm dfs_algorithm_solve_maze.py --ros-args -p robot_id:=1
+python3 classic_algorithm/dfs_algorithm_solve_maze.py --ros-args -p robot_id:=1
 ```
 
 ### Dừng

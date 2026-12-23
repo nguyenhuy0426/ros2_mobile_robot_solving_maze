@@ -1,5 +1,9 @@
 # Neural LiDAR Maze Navigation for ROS 2 and Gazebo
 
+[Results](#current-release) · [Scope](#scope) · [Setup](#setup) ·
+[Run](#run-one-visible-gazebo-evaluation) · [Train](#train-and-promote-a-candidate) · [Tests](#tests) ·
+[Classic BFS/DFS solvers](#classic-bfs-and-dfs-solvers) · [Repository layout](#repository-layout)
+
 This repository contains the promoted maze-navigation stack for a four-wheel
 robot in ROS 2 Jazzy and Gazebo. The deployed controller combines:
 
@@ -53,6 +57,24 @@ ground truth is subscribed only to audit goal completion, collisions, and pose
 error; it is not used by the controller. Online map construction and SLAM are
 the next major milestone and are not implemented in this release.
 
+## How it works
+
+```mermaid
+flowchart LR
+  GZ[Gazebo robot] -- "36-ray LiDAR" --> SM[Scan matching]
+  CMD[Command odometry] --> SM
+  MAP[(Known maze map)] --> SM
+  MAP --> PLAN[Global planner]
+  SM -- pose --> PLAN
+  PLAN -- local subgoal --> NET[Neural policy]
+  GZ -- LiDAR --> NET
+  NET --> SAFE[Safety filter]
+  SAFE -- wheel command --> GZ
+```
+
+`local_policy.pt` is the default controller. With `--navigation auto`, mazes whose corridors are too narrow for the
+default planner fall back to an orientation-aware path that `tracking_policy.pt` follows.
+
 ## Setup
 
 Requirements:
@@ -64,6 +86,8 @@ Requirements:
 Create a local environment instead of committing one:
 
 ```bash
+git clone https://github.com/nguyenhuy0426/ros2_mobile_robot_solving_maze.git
+cd ros2_mobile_robot_solving_maze
 python3 -m venv --system-site-packages .venv
 .venv/bin/pip install -r rl_training/requirements-hybrid.txt
 source /opt/ros/jazzy/setup.bash
@@ -150,11 +174,40 @@ PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 .venv/bin/pytest -q \
   rl_training/tests/test_{command_odometry,holdout_mazes,holdout_reliability,hybrid_multi,hybrid_navigation,oriented_navigation,sigma_se2}.py
 ```
 
-The promoted-release suite contains 54 tests. The complete research suite also
+The promoted-release suite contains 54 tests; all passed on 2026-12-23 with ROS 2 Jazzy, without starting Gazebo. The complete research suite also
 contains tests for older SAC, TD3, and exploration experiments and therefore
 requires their optional dependencies.
 
-## Relevant files
+## Classic BFS and DFS solvers
+
+`classic_algorithm/` holds an earlier, independent solution: a mecanum robot that explores a 5x5 maze it does not know in
+advance, using LiDAR to find walls. BFS replans the shortest path on the map known so far; DFS goes deep and backtracks.
+
+```bash
+source /opt/ros/jazzy/setup.bash
+gz sim classic_algorithm/nhom8_maze.sdf                                          # terminal 1
+./classic_algorithm/spawn_robot.sh 1                                             # terminal 2
+python3 classic_algorithm/bfs_algorithm_solve_maze.py --ros-args -p robot_id:=1  # terminal 3
+```
+
+Replace `bfs` with `dfs` for the other solver. Details (in Vietnamese):
+[classic_algorithm/README.md](classic_algorithm/README.md).
+
+## Repository layout
+
+| Path | Contents |
+|---|---|
+| `rl_training/` | Navigation stack, training, evaluation and tests |
+| `hybrid_runs/release_latest/` | Promoted weights, manifest and validation evidence |
+| `worlds/` | Gazebo worlds; `maze_defs/` holds the 13 mazes as JSON |
+| `mazes_png/` | Source pictures of the mazes |
+| `scripts/` | Maze picture decoder, SDF generators, training supervisor |
+| `classic_algorithm/` | BFS and DFS solvers |
+| `src/my_pkg`, `src/my_interfaces` | Introductory ROS 2 package: publisher, subscriber, service, keyboard teleoperation |
+| `one_robot.sdf`, `spawn_robot*.sh` | Robot model and spawn scripts |
+
+The main files of the navigation stack:
+
 
 ```text
 rl_training/
@@ -168,3 +221,18 @@ rl_training/
 worlds/maze_defs/             fixed maze registry
 hybrid_runs/release_latest/   promoted weights and compact evidence only
 ```
+
+## Development history
+
+| Period | Work |
+|---|---|
+| 03–05/2026 | Robot model, single-maze training, BFS and DFS solvers |
+| 08–09/2026 | Maze picture decoder, registry of 13 mazes, exploration policies trained with SAC and TD3, multi-robot training |
+| 09/2026 | Hybrid navigator (planner, neural policy, safety filter) promoted as the release |
+
+The exploration experiments (`train_explore*.py`, `sac.py`, `td3.py`) are kept for reference. They are not part of the
+release and their training output is not stored here.
+
+## Author and license
+
+Nguyen Nhat Huy. Released under the [Apache License 2.0](LICENSE).
