@@ -3,8 +3,8 @@
 <package format="3">
   <name>my_pkg</name>
   <version>0.0.0</version>
-  <description>TODO: Package description</description>
-  <maintainer email="huypro26122004@gmail.com">huynn</maintainer>
+  <description>Introductory ROS 2 nodes: publisher, subscriber, service and keyboard teleoperation</description>
+  <maintainer email="nguyenhuy0426@users.noreply.github.com">huynn</maintainer>
   <license>Apache-2.0</license>
 
   <test_depend>ament_copyright</test_depend>

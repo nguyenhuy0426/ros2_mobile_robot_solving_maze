@@ -14,8 +14,8 @@ setup(
     install_requires=['setuptools'],
     zip_safe=True,
     maintainer='huynn',
-    maintainer_email='huypro26122004@gmail.com',
-    description='TODO: example for publish and subcribe msg ',
+    maintainer_email='nguyenhuy0426@users.noreply.github.com',
+    description='Introductory ROS 2 nodes: publisher, subscriber, service and keyboard teleoperation',
     license='Apache-2.0',
     extras_require={
         'test': [

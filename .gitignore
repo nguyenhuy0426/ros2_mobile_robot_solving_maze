@@ -48,3 +48,10 @@ hybrid_runs/release_latest/*
 !hybrid_runs/release_latest/evidence/
 hybrid_runs/release_latest/evidence/*
 !hybrid_runs/release_latest/evidence/*.json
+
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key

@@ -3,8 +3,8 @@
 <package format="3">
   <name>my_interfaces</name>
   <version>0.0.0</version>
-  <description>TODO: Package description</description>
-  <maintainer email="huypro26122004@gmail.com">Nguyen Nhat Huy</maintainer>
+  <description>Example message and service definitions for the introductory ROS 2 nodes</description>
+  <maintainer email="nguyenhuy0426@users.noreply.github.com">Nguyen Nhat Huy</maintainer>
   <license>Apache-2.0</license>
 
   <buildtool_depend>ament_cmake</buildtool_depend>
